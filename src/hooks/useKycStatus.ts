@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useAccount } from "wagmi";
 import { apiGet, apiPost } from "@/lib/api-client";
+import { kycStatusResponseSchema, kycInitiateResponseSchema } from "@/lib/schemas";
 import { useAppStore } from "@/store/useAppStore";
 import type { KycStatus, KycStatusResponse, KycInitiateResponse } from "@/types";
 
@@ -30,7 +31,7 @@ export function useKycStatus(): UseKycStatusResult {
     setIsLoading(true);
     setError(null);
 
-    const result = await apiGet<KycStatusResponse>("/kyc/status");
+    const result = await apiGet<KycStatusResponse>("/kyc/status", kycStatusResponseSchema);
 
     if (result.success) {
       setLocalKycStatus(result.data.kycStatus);
@@ -76,7 +77,7 @@ export function useKycInitiate(): UseKycInitiateResult {
     setIsLoading(true);
     setError(null);
 
-    const result = await apiPost<KycInitiateResponse>("/kyc/initiate");
+    const result = await apiPost<KycInitiateResponse>("/kyc/initiate", undefined, kycInitiateResponseSchema);
 
     setIsLoading(false);
 

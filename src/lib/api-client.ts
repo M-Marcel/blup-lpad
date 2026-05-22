@@ -2,8 +2,6 @@
 
 import { z, type ZodType } from "zod";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
-
 const RETRY_DELAYS = [1000, 2000, 4000] as const;
 const REQUEST_TIMEOUT_MS = 10_000;
 
@@ -19,7 +17,11 @@ export class ApiError extends Error {
 }
 
 type ApiSuccess<T> = { readonly success: true; readonly data: T };
-type ApiFailure = { readonly success: false; readonly error: string };
+type ApiFailure = {
+  readonly success: false;
+  readonly error: string;
+  readonly requestId?: string;
+};
 export type ApiResult<T> = ApiSuccess<T> | ApiFailure;
 
 interface BackendEnvelope<T> {
@@ -52,7 +54,7 @@ async function fetchApi<T>(
   options: RequestInit = {},
   schema?: ZodType<T>,
 ): Promise<ApiResult<T>> {
-  const url = `${API_BASE_URL}${path}`;
+  const url = path.startsWith("/api/") ? path : `/api/v1${path}`;
 
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
@@ -85,6 +87,22 @@ async function fetchApi<T>(
       return { success: false, error: "Session expired — please sign in again" };
     }
 
+    if (response.status === 429) {
+      let errorBody: BackendEnvelope<unknown> = {} as BackendEnvelope<unknown>;
+      try {
+        errorBody = (await response.json()) as BackendEnvelope<unknown>;
+      } catch {
+        /* non-JSON 429 — use default message */
+      }
+      const msg =
+        errorBody.error ?? "Too many requests — please wait a moment and try again";
+      return {
+        success: false,
+        error: errorBody.requestId ? `${msg} (ref: ${errorBody.requestId})` : msg,
+        requestId: errorBody.requestId,
+      };
+    }
+
     if (isRetryable(response.status) && attempt < RETRY_DELAYS.length) {
       await new Promise((r) => setTimeout(r, RETRY_DELAYS[attempt]));
       continue;
@@ -104,15 +122,21 @@ async function fetchApi<T>(
     }
 
     if (!response.ok) {
+      const errorMsg =
+        body.error ?? `Request failed with status ${response.status}`;
       return {
         success: false,
-        error: body.error ?? `Request failed with status ${response.status}`,
+        error: body.requestId ? `${errorMsg} (ref: ${body.requestId})` : errorMsg,
+        requestId: body.requestId,
       };
     }
 
     if (schema && body.data !== undefined) {
       const parsed = schema.safeParse(body.data);
       if (!parsed.success) {
+        if (process.env.NODE_ENV === "development") {
+          console.warn("[api-client] Zod validation failed for", path, parsed.error.issues);
+        }
         return { success: false, error: "Response validation failed" };
       }
       return { success: true, data: parsed.data };

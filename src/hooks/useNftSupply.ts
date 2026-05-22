@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { apiGet } from "@/lib/api-client";
+import { supplyResponseSchema } from "@/lib/schemas";
 import { useAppStore } from "@/store/useAppStore";
 import type { SupplyResponse } from "@/types/nft";
 
@@ -22,7 +23,7 @@ export function useNftSupply(): UseNftSupplyResult {
   const setStoreSupply = useAppStore((s) => s.setSupply);
 
   const fetchSupply = useCallback(async () => {
-    const result = await apiGet<SupplyResponse>("/nft/supply");
+    const result = await apiGet<SupplyResponse>("/orders/supply", supplyResponseSchema);
 
     if (!result.success) {
       setError(result.error);

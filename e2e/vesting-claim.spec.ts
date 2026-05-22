@@ -5,7 +5,7 @@ test.describe("Vesting dashboard", () => {
     page,
   }) => {
     await page.goto("/presale/dashboard");
-    await expect(page.getByText("Connect Your Wallet")).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Connect Your Wallet' })).toBeVisible();
   });
 
   test("unauthenticated user sees connect button", async ({ page }) => {

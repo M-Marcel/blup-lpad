@@ -12,7 +12,7 @@ test.describe("Admin panel", () => {
   }) => {
     await page.goto("/admin");
     // NetworkGuard + AuthGate: unauthenticated user sees connect prompt
-    await expect(page.getByText("Connect Your Wallet")).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Connect Your Wallet' })).toBeVisible();
   });
 
   test("page shows authentication-related content", async ({ page }) => {

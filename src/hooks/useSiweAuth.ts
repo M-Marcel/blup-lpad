@@ -38,7 +38,7 @@ export function useSiweAuth(): SiweAuthState {
     if (!isConnected) return;
     let cancelled = false;
 
-    apiGet<MeData>("/auth/me").then((result) => {
+    apiGet<MeData>("/api/auth/me").then((result) => {
       if (cancelled) return;
       setIsAuthenticated(result.success);
     });
@@ -53,7 +53,7 @@ export function useSiweAuth(): SiweAuthState {
     prevAddressRef.current = address;
 
     if (prev && address && prev.toLowerCase() !== address.toLowerCase() && isAuthenticated) {
-      apiDelete("/auth/session").finally(() => {
+      apiDelete("/api/auth/session").finally(() => {
         setIsAuthenticated(false);
         setError(null);
       });
@@ -62,7 +62,7 @@ export function useSiweAuth(): SiweAuthState {
 
   useEffect(() => {
     if (!isConnected && isAuthenticated) {
-      apiDelete("/auth/session").finally(() => {
+      apiDelete("/api/auth/session").finally(() => {
         setIsAuthenticated(false);
         setError(null);
       });
@@ -76,7 +76,7 @@ export function useSiweAuth(): SiweAuthState {
     setError(null);
 
     try {
-      const challengeResult: ApiResult<ChallengeData> = await apiPost("/auth/challenge", { address });
+      const challengeResult: ApiResult<ChallengeData> = await apiPost("/api/auth/challenge", { address });
       if (!challengeResult.success) {
         throw new Error(challengeResult.error);
       }
@@ -88,7 +88,7 @@ export function useSiweAuth(): SiweAuthState {
 
       const signature = await signMessageAsync({ message });
 
-      const verifyResult: ApiResult<VerifyData> = await apiPost("/auth/verify", {
+      const verifyResult: ApiResult<VerifyData> = await apiPost("/api/auth/verify", {
         message,
         signature,
       });
@@ -112,7 +112,7 @@ export function useSiweAuth(): SiweAuthState {
 
   const signOut = useCallback(async () => {
     try {
-      await apiDelete("/auth/session");
+      await apiDelete("/api/auth/session");
     } finally {
       setIsAuthenticated(false);
       setError(null);

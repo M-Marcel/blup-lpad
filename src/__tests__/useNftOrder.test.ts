@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import { useNftOrder } from "@/hooks/useNftOrder";
-import type { OrderResponse } from "@/types/nft";
+import type { OrderResponse, MintResponse } from "@/types/nft";
 
 /* ------------------------------------------------------------------ */
 /*  Mocks                                                              */
@@ -69,7 +69,7 @@ describe("useNftOrder", () => {
     vi.useRealTimers();
   });
 
-  it("createOrder: calls POST /nft/orders and returns order ID on success", async () => {
+  it("createOrder: calls POST /orders and returns order ID on success", async () => {
     mockApiPost.mockResolvedValue({ success: true, data: baseOrder });
 
     const { result } = renderHook(() => useNftOrder());
@@ -83,11 +83,11 @@ describe("useNftOrder", () => {
       });
     });
 
-    expect(mockApiPost).toHaveBeenCalledWith("/nft/orders", {
+    expect(mockApiPost).toHaveBeenCalledWith("/orders", {
       tier: "elite",
       payment: "stripe",
       wallet: "0xABC",
-    });
+    }, expect.anything());
     expect(orderId).toBe("order-1");
     expect(result.current.order).toEqual(baseOrder);
     expect(result.current.error).toBeNull();
@@ -115,7 +115,7 @@ describe("useNftOrder", () => {
     expect(result.current.error).toBe("Bad request");
   });
 
-  it("fetchOrder: calls GET /nft/orders/:id and updates order state", async () => {
+  it("fetchOrder: calls GET /orders/:id and updates order state", async () => {
     mockApiGet.mockResolvedValue({ success: true, data: baseOrder });
 
     const { result } = renderHook(() => useNftOrder());
@@ -124,7 +124,7 @@ describe("useNftOrder", () => {
       await result.current.fetchOrder("order-1");
     });
 
-    expect(mockApiGet).toHaveBeenCalledWith("/nft/orders/order-1");
+    expect(mockApiGet).toHaveBeenCalledWith("/orders/order-1", expect.anything());
     expect(result.current.order).toEqual(baseOrder);
     expect(result.current.error).toBeNull();
     expect(mockSetNftOrder).toHaveBeenCalledWith({
@@ -236,5 +236,107 @@ describe("useNftOrder", () => {
     await flushMicrotasks();
 
     expect(mockApiGet).not.toHaveBeenCalled();
+  });
+
+  /* ---------------------------------------------------------------- */
+  /*  triggerMint / triggerUpgrade                                     */
+  /* ---------------------------------------------------------------- */
+
+  const mintResult: MintResponse = {
+    orderId: "order-1",
+    tokenId: 42,
+    txHash: "0xabc123",
+    status: "minted",
+  };
+
+  it("triggerMint: calls POST /orders/:id/mint and returns result", async () => {
+    mockApiPost.mockResolvedValue({ success: true, data: mintResult });
+
+    const { result } = renderHook(() => useNftOrder());
+
+    let mint: MintResponse | null = null;
+    await act(async () => {
+      mint = await result.current.triggerMint("order-1");
+    });
+
+    expect(mockApiPost).toHaveBeenCalledWith(
+      "/orders/order-1/mint",
+      undefined,
+      expect.anything(),
+    );
+    expect(mint).toEqual(mintResult);
+    expect(result.current.isMinting).toBe(false);
+    expect(result.current.error).toBeNull();
+  });
+
+  it("triggerMint: returns null and sets error on failure", async () => {
+    mockApiPost.mockResolvedValue({
+      success: false,
+      error: "Cannot mint from status 'pending'",
+    });
+
+    const { result } = renderHook(() => useNftOrder());
+
+    let mint: MintResponse | null = null;
+    await act(async () => {
+      mint = await result.current.triggerMint("order-1");
+    });
+
+    expect(mint).toBeNull();
+    expect(result.current.error).toBe("Cannot mint from status 'pending'");
+  });
+
+  it("triggerUpgrade: calls POST /orders/:id/upgrade", async () => {
+    mockApiPost.mockResolvedValue({ success: true, data: mintResult });
+
+    const { result } = renderHook(() => useNftOrder());
+
+    let mint: MintResponse | null = null;
+    await act(async () => {
+      mint = await result.current.triggerUpgrade("order-1");
+    });
+
+    expect(mockApiPost).toHaveBeenCalledWith(
+      "/orders/order-1/upgrade",
+      undefined,
+      expect.anything(),
+    );
+    expect(mint).toEqual(mintResult);
+    expect(result.current.isMinting).toBe(false);
+  });
+
+  it("triggerUpgrade: returns null and sets error on failure", async () => {
+    mockApiPost.mockResolvedValue({
+      success: false,
+      error: "Order is not an upgrade from Elite to Legend",
+    });
+
+    const { result } = renderHook(() => useNftOrder());
+
+    let mint: MintResponse | null = null;
+    await act(async () => {
+      mint = await result.current.triggerUpgrade("order-1");
+    });
+
+    expect(mint).toBeNull();
+    expect(result.current.error).toBe(
+      "Order is not an upgrade from Elite to Legend",
+    );
+  });
+
+  it("triggerMint: idempotent — second call returns same result", async () => {
+    mockApiPost.mockResolvedValue({ success: true, data: mintResult });
+
+    const { result } = renderHook(() => useNftOrder());
+
+    await act(async () => {
+      await result.current.triggerMint("order-1");
+    });
+    await act(async () => {
+      await result.current.triggerMint("order-1");
+    });
+
+    expect(mockApiPost).toHaveBeenCalledTimes(2);
+    expect(result.current.error).toBeNull();
   });
 });

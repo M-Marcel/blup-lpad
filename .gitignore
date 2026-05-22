@@ -45,3 +45,5 @@ next-env.d.ts
 docs/
 .planning/
 .next/
+test-results/
+playwright-report/

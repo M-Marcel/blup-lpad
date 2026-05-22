@@ -24,27 +24,27 @@ test.describe("Authentication flow", () => {
   }) => {
     await page.goto("/nft/checkout?tier=elite");
     await expect(page.getByText("Authentication required")).toBeVisible();
-    await expect(page.getByText(/connect your wallet/i)).toBeVisible();
+    await expect(page.getByRole('heading', { name: /connect your wallet/i })).toBeVisible();
   });
 
   test("auth-gated /admin shows connect prompt without wallet", async ({
     page,
   }) => {
     await page.goto("/admin");
-    await expect(page.getByText("Connect Your Wallet")).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Connect Your Wallet' })).toBeVisible();
   });
 
   test("auth-gated /presale shows connect prompt without wallet", async ({
     page,
   }) => {
     await page.goto("/presale");
-    await expect(page.getByText("Connect Your Wallet")).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Connect Your Wallet' })).toBeVisible();
   });
 
   test("auth-gated /sprint shows connect prompt without wallet", async ({
     page,
   }) => {
     await page.goto("/sprint");
-    await expect(page.getByText("Connect Your Wallet")).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Connect Your Wallet' })).toBeVisible();
   });
 });

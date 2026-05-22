@@ -6,6 +6,7 @@ import { parseAbi } from "viem";
 import { PROOF_OF_ACTION_ABI } from "@/lib/abis/ProofOfAction";
 import { getAddresses } from "@/lib/contracts";
 import { apiGet, apiPost } from "@/lib/api-client";
+import { sprintStatusSchema } from "@/lib/schemas";
 import type { SprintStatus } from "@/types";
 
 const proofOfActionAbi = parseAbi(PROOF_OF_ACTION_ABI);
@@ -48,7 +49,7 @@ export function useSprintStatus(): UseSprintStatusResult {
     setIsLoading(true);
     setError(null);
 
-    const result = await apiGet<SprintStatus>("/sprint/status");
+    const result = await apiGet<SprintStatus>(`/sprint/status?wallet=${address}`, sprintStatusSchema);
 
     if (result.success) {
       setSprintStatus(result.data);
@@ -84,7 +85,7 @@ export function useSprintStatus(): UseSprintStatusResult {
     if (!address) return false;
     setError(null);
 
-    const result = await apiPost<SprintStatus>("/sprint/complete");
+    const result = await apiPost<SprintStatus>("/sprint/complete", undefined, sprintStatusSchema);
 
     if (result.success) {
       setSprintStatus(result.data);

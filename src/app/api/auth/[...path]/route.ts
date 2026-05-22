@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
+const BACKEND_URL =
+  process.env.BACKEND_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "";
+const COOKIE_NAME = "actx_session";
+const COOKIE_MAX_AGE = 86_400;
+const IS_PRODUCTION = process.env.NODE_ENV === "production";
 
 const ALLOWED_PATHS = new Set([
   "challenge",
@@ -9,6 +13,14 @@ const ALLOWED_PATHS = new Set([
   "session",
   "logout",
 ]);
+
+function buildBackendUrl(subPath: string): string {
+  return `${BACKEND_URL}/auth/${subPath}`;
+}
+
+function readSessionCookie(request: NextRequest): string | undefined {
+  return request.cookies.get(COOKIE_NAME)?.value;
+}
 
 async function proxyRequest(
   request: NextRequest,
@@ -24,15 +36,15 @@ async function proxyRequest(
     );
   }
 
-  const targetUrl = `${API_URL}/auth/${subPath}`;
+  const targetUrl = buildBackendUrl(subPath);
 
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
   };
 
-  const cookie = request.headers.get("cookie");
-  if (cookie) {
-    headers["Cookie"] = cookie;
+  const token = readSessionCookie(request);
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
   }
 
   const init: RequestInit = { method, headers };
@@ -63,17 +75,105 @@ async function proxyRequest(
     responseBody = "";
   }
 
-  const res = new NextResponse(responseBody, {
+  if (subPath === "verify" && response.ok) {
+    return handleVerifyResponse(responseBody, response.status);
+  }
+
+  if (subPath === "session" && method === "DELETE") {
+    return handleLogoutResponse(responseBody, response.status);
+  }
+
+  if (subPath === "me" && method === "GET") {
+    return handleMeResponse(request, responseBody, response.status);
+  }
+
+  return new NextResponse(responseBody, {
     status: response.status,
     headers: { "Content-Type": "application/json" },
   });
+}
 
-  const setCookie = response.headers.getSetCookie();
-  for (const c of setCookie) {
-    res.headers.append("Set-Cookie", c);
+function handleVerifyResponse(
+  responseBody: string,
+  status: number,
+): NextResponse {
+  let parsed: { success?: boolean; data?: { address?: string; token?: string } };
+  try {
+    parsed = JSON.parse(responseBody);
+  } catch {
+    return new NextResponse(responseBody, {
+      status,
+      headers: { "Content-Type": "application/json" },
+    });
   }
 
+  const backendToken = parsed.data?.token;
+  if (!backendToken) {
+    return new NextResponse(responseBody, {
+      status,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  const { token: _stripped, ...safeData } = parsed.data ?? {};
+  const sanitizedBody = JSON.stringify({ ...parsed, data: safeData });
+
+  const res = new NextResponse(sanitizedBody, {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+
+  res.cookies.set(COOKIE_NAME, backendToken, {
+    httpOnly: true,
+    secure: IS_PRODUCTION,
+    sameSite: "strict",
+    path: "/",
+    maxAge: COOKIE_MAX_AGE,
+  });
+
   return res;
+}
+
+function handleLogoutResponse(
+  responseBody: string,
+  status: number,
+): NextResponse {
+  const res = new NextResponse(responseBody || null, {
+    status,
+    headers: responseBody
+      ? { "Content-Type": "application/json" }
+      : undefined,
+  });
+
+  res.cookies.set(COOKIE_NAME, "", {
+    httpOnly: true,
+    secure: IS_PRODUCTION,
+    sameSite: "strict",
+    path: "/",
+    maxAge: 0,
+  });
+
+  return res;
+}
+
+function handleMeResponse(
+  request: NextRequest,
+  responseBody: string,
+  status: number,
+): NextResponse {
+  const token = readSessionCookie(request);
+
+  if (status === 401 && !token) {
+    return NextResponse.json(
+      { success: false, error: "No session" },
+      { status: 401 },
+    );
+  }
+
+  return new NextResponse(responseBody, {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
 }
 
 type RouteContext = { params: Promise<{ path: string[] }> };

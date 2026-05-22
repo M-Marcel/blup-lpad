@@ -2,8 +2,14 @@
 
 import { useState, useCallback, useEffect, useRef } from "react";
 import { apiGet, apiPost } from "@/lib/api-client";
+import { orderResponseSchema, mintResponseSchema } from "@/lib/schemas";
 import { useAppStore } from "@/store/useAppStore";
-import type { OrderResponse, CreateOrderInput, OrderStatus } from "@/types/nft";
+import type {
+  OrderResponse,
+  CreateOrderInput,
+  MintResponse,
+  OrderStatus,
+} from "@/types/nft";
 
 const POLL_INTERVAL_MS = 2_500;
 
@@ -16,10 +22,13 @@ const TERMINAL_STATUSES: ReadonlySet<OrderStatus> = new Set([
 export interface UseNftOrderResult {
   readonly order: OrderResponse | null;
   readonly isCreating: boolean;
+  readonly isMinting: boolean;
   readonly isPolling: boolean;
   readonly error: string | null;
   readonly createOrder: (input: CreateOrderInput) => Promise<string | null>;
   readonly fetchOrder: (orderId: string) => Promise<void>;
+  readonly triggerMint: (orderId: string) => Promise<MintResponse | null>;
+  readonly triggerUpgrade: (orderId: string) => Promise<MintResponse | null>;
   readonly startPolling: (orderId: string) => void;
   readonly stopPolling: () => void;
 }
@@ -27,6 +36,7 @@ export interface UseNftOrderResult {
 export function useNftOrder(): UseNftOrderResult {
   const [order, setOrder] = useState<OrderResponse | null>(null);
   const [isCreating, setIsCreating] = useState(false);
+  const [isMinting, setIsMinting] = useState(false);
   const [isPolling, setIsPolling] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -41,7 +51,7 @@ export function useNftOrder(): UseNftOrderResult {
 
   const fetchOrder = useCallback(
     async (orderId: string) => {
-      const result = await apiGet<OrderResponse>(`/nft/orders/${orderId}`);
+      const result = await apiGet<OrderResponse>(`/orders/${orderId}`, orderResponseSchema);
 
       if (!result.success) {
         setError(result.error);
@@ -69,7 +79,7 @@ export function useNftOrder(): UseNftOrderResult {
       setIsPolling(true);
 
       const poll = async () => {
-        const result = await apiGet<OrderResponse>(`/nft/orders/${orderId}`);
+        const result = await apiGet<OrderResponse>(`/orders/${orderId}`, orderResponseSchema);
 
         if (!result.success) {
           setError(result.error);
@@ -96,7 +106,7 @@ export function useNftOrder(): UseNftOrderResult {
       setIsCreating(true);
       setError(null);
 
-      const result = await apiPost<OrderResponse>("/nft/orders", input);
+      const result = await apiPost<OrderResponse>("/orders", input, orderResponseSchema);
 
       setIsCreating(false);
 
@@ -112,6 +122,52 @@ export function useNftOrder(): UseNftOrderResult {
     [syncStore],
   );
 
+  const triggerMint = useCallback(
+    async (orderId: string): Promise<MintResponse | null> => {
+      setIsMinting(true);
+      setError(null);
+
+      const result = await apiPost<MintResponse>(
+        `/orders/${orderId}/mint`,
+        undefined,
+        mintResponseSchema,
+      );
+
+      setIsMinting(false);
+
+      if (!result.success) {
+        setError(result.error);
+        return null;
+      }
+
+      return result.data;
+    },
+    [],
+  );
+
+  const triggerUpgrade = useCallback(
+    async (orderId: string): Promise<MintResponse | null> => {
+      setIsMinting(true);
+      setError(null);
+
+      const result = await apiPost<MintResponse>(
+        `/orders/${orderId}/upgrade`,
+        undefined,
+        mintResponseSchema,
+      );
+
+      setIsMinting(false);
+
+      if (!result.success) {
+        setError(result.error);
+        return null;
+      }
+
+      return result.data;
+    },
+    [],
+  );
+
   useEffect(() => {
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
@@ -121,10 +177,13 @@ export function useNftOrder(): UseNftOrderResult {
   return {
     order,
     isCreating,
+    isMinting,
     isPolling,
     error,
     createOrder,
     fetchOrder,
+    triggerMint,
+    triggerUpgrade,
     startPolling,
     stopPolling,
   };

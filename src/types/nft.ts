@@ -46,6 +46,38 @@ export type CreateOrderInput = {
   readonly upgradeFrom?: string;
 };
 
+export type StripeIntentResponse = {
+  readonly orderId: string;
+  readonly clientSecret: string;
+  readonly amountUsd: number;
+  readonly tier: 'elite' | 'legend';
+};
+
+export type NowPaymentsCurrenciesResponse = {
+  readonly currencies: readonly string[];
+};
+
+export type NowPaymentsCreateResponse = {
+  readonly orderId: string;
+  readonly payAddress: string;
+  readonly payAmount: string;
+  readonly payCurrency: string;
+  readonly payExpiresAt: number;
+  readonly externalRef: string;
+  readonly amountUsd: number;
+};
+
+export type NowPaymentsStatusResponse = {
+  readonly orderId: string;
+  readonly amountUsd: number;
+  readonly tier: 'elite' | 'legend';
+  readonly payAddress: string | null;
+  readonly payAmount: string | null;
+  readonly payCurrency: string | null;
+  readonly payExpiresAt: number | null;
+  readonly externalRef: string | null;
+};
+
 export type MintResponse = {
   readonly orderId: string;
   readonly tokenId: number;

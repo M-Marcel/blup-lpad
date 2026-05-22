@@ -27,11 +27,8 @@ let ApiError: typeof import("@/lib/api-client").ApiError;
 
 beforeEach(async () => {
   vi.useFakeTimers();
-  process.env.NEXT_PUBLIC_API_URL = "http://test.api";
   globalThis.fetch = vi.fn();
 
-  // Dynamic import so the module picks up the env var we just set.
-  // resetModules ensures a fresh module graph each test.
   vi.resetModules();
   const mod = await import("@/lib/api-client");
   apiGet = mod.apiGet;
@@ -43,7 +40,6 @@ beforeEach(async () => {
 afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
-  delete process.env.NEXT_PUBLIC_API_URL;
 });
 
 // ---------------------------------------------------------------------------
@@ -61,7 +57,7 @@ describe("apiGet", () => {
 
     expect(mock).toHaveBeenCalledOnce();
     const [url, init] = mock.mock.calls[0];
-    expect(url).toBe("http://test.api/users/1");
+    expect(url).toBe("/api/v1/users/1");
     expect(init?.method).toBe("GET");
     expect(init?.credentials).toBe("include");
     expect((init?.headers as Record<string, string>)["Content-Type"]).toBe(
@@ -124,7 +120,7 @@ describe("apiDelete", () => {
     await apiDelete("/items/42");
 
     const [url, init] = mock.mock.calls[0];
-    expect(url).toBe("http://test.api/items/42");
+    expect(url).toBe("/api/v1/items/42");
     expect(init?.method).toBe("DELETE");
   });
 });
@@ -148,6 +144,104 @@ describe("401 handling", () => {
     });
     // Should NOT retry on 401
     expect(mock).toHaveBeenCalledOnce();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// 429 — rate limited
+// ---------------------------------------------------------------------------
+
+describe("429 handling", () => {
+  it("returns rate limit error with backend message without retrying", async () => {
+    const mock = vi.mocked(globalThis.fetch);
+    mock.mockResolvedValueOnce(
+      jsonResponse(
+        {
+          success: false,
+          error: "Rate limit exceeded. Maximum 3 KYC attempts per 24 hours.",
+          requestId: "req-abc123",
+        },
+        429,
+      ),
+    );
+
+    const result = await apiGet("/kyc/initiate");
+
+    expect(result).toEqual({
+      success: false,
+      error:
+        "Rate limit exceeded. Maximum 3 KYC attempts per 24 hours. (ref: req-abc123)",
+      requestId: "req-abc123",
+    });
+    expect(mock).toHaveBeenCalledOnce();
+  });
+
+  it("returns default rate limit message when backend body has no error", async () => {
+    const mock = vi.mocked(globalThis.fetch);
+    mock.mockResolvedValueOnce(jsonResponse({ success: false }, 429));
+
+    const result = await apiGet("/burst");
+
+    expect(result).toEqual({
+      success: false,
+      error: "Too many requests — please wait a moment and try again",
+    });
+    expect(mock).toHaveBeenCalledOnce();
+  });
+
+  it("handles non-JSON 429 response", async () => {
+    const mock = vi.mocked(globalThis.fetch);
+    mock.mockResolvedValueOnce(
+      new Response("Too Many Requests", {
+        status: 429,
+        headers: { "Content-Type": "text/plain" },
+      }),
+    );
+
+    const result = await apiGet("/throttled");
+
+    expect(result).toEqual({
+      success: false,
+      error: "Too many requests — please wait a moment and try again",
+    });
+    expect(mock).toHaveBeenCalledOnce();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// requestId surfacing
+// ---------------------------------------------------------------------------
+
+describe("requestId in error responses", () => {
+  it("includes requestId and appends ref to error for non-OK responses", async () => {
+    vi.mocked(globalThis.fetch).mockResolvedValueOnce(
+      jsonResponse(
+        {
+          success: false,
+          error: "Validation failed",
+          requestId: "req-xyz789",
+        },
+        400,
+      ),
+    );
+
+    const result = await apiGet("/bad-input");
+
+    expect(result).toEqual({
+      success: false,
+      error: "Validation failed (ref: req-xyz789)",
+      requestId: "req-xyz789",
+    });
+  });
+
+  it("omits ref suffix when requestId is absent", async () => {
+    vi.mocked(globalThis.fetch).mockResolvedValueOnce(
+      jsonResponse({ success: false, error: "Not Found" }, 404),
+    );
+
+    const result = await apiGet("/missing");
+
+    expect(result).toEqual({ success: false, error: "Not Found" });
   });
 });
 
@@ -412,11 +506,11 @@ describe("request timeout", () => {
 });
 
 // ---------------------------------------------------------------------------
-// API_BASE_URL from env
+// Proxy routing
 // ---------------------------------------------------------------------------
 
-describe("API_BASE_URL", () => {
-  it("prepends NEXT_PUBLIC_API_URL to path", async () => {
+describe("proxy routing", () => {
+  it("prepends /api/v1 to backend paths", async () => {
     const mock = vi.mocked(globalThis.fetch);
     mock.mockResolvedValueOnce(
       jsonResponse({ success: true, data: null }),
@@ -425,7 +519,19 @@ describe("API_BASE_URL", () => {
     await apiGet("/health");
 
     const [url] = mock.mock.calls[0];
-    expect(url).toBe("http://test.api/health");
+    expect(url).toBe("/api/v1/health");
+  });
+
+  it("passes /api/ paths through unchanged", async () => {
+    const mock = vi.mocked(globalThis.fetch);
+    mock.mockResolvedValueOnce(
+      jsonResponse({ success: true, data: null }),
+    );
+
+    await apiGet("/api/auth/me");
+
+    const [url] = mock.mock.calls[0];
+    expect(url).toBe("/api/auth/me");
   });
 });
 

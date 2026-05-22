@@ -10,6 +10,7 @@ export interface PaginatedMeta {
   readonly total: number;
   readonly page: number;
   readonly limit: number;
+  readonly totalPages: number;
 }
 
 export interface PaginatedResult<T> {

@@ -19,7 +19,7 @@ test.describe("NFT checkout flow", () => {
     // AuthGate should show connect prompt
     await expect(page.getByText("Authentication required")).toBeVisible();
     await expect(
-      page.getByText(/connect your wallet/i),
+      page.getByRole('heading', { name: /connect your wallet/i }),
     ).toBeVisible();
   });
 

@@ -31,13 +31,16 @@ export interface KycStatusResponse {
 // === Founder Types ===
 
 export interface FounderInfo {
+  readonly id: string;
   readonly walletAddress: Address;
   readonly tier: number;
   readonly kycStatus: KycStatus;
   readonly sprintCompleted: boolean;
   readonly registeredOnChain: boolean;
+  readonly sprintMarkedOnChain: boolean;
   readonly tokensPurchased: string | null;
   readonly usdcSpent: string | null;
+  readonly createdAt: string;
 }
 
 export interface FounderStatus {

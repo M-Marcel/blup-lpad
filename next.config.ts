@@ -1,10 +1,15 @@
 import type { NextConfig } from "next";
 
+const backendOrigin = process.env.NEXT_PUBLIC_API_URL
+  ? new URL(process.env.NEXT_PUBLIC_API_URL).origin
+  : "";
+
 const cspDirectives = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  "script-src 'self' 'unsafe-inline' https://js.stripe.com",
   [
     "connect-src 'self'",
+    backendOrigin,
     "https://*.alchemyapi.io",
     "https://*.alchemy.com",
     "https://*.walletconnect.com",
@@ -12,11 +17,16 @@ const cspDirectives = [
     "wss://*.walletconnect.com",
     "wss://*.walletconnect.org",
     "https://api.web3modal.com",
+    "https://api.web3modal.org",
     "https://rpc.walletconnect.com",
-  ].join(" "),
+    "https://api.stripe.com",
+  ]
+    .filter(Boolean)
+    .join(" "),
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https:",
   "font-src 'self'",
+  "frame-src 'self' https://js.stripe.com",
   "frame-ancestors 'none'",
   "form-action 'self'",
   "base-uri 'self'",

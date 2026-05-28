@@ -20,10 +20,13 @@ const mockApiPost = vi.fn();
 const mockApiGet = vi.fn();
 const mockApiDelete = vi.fn();
 
+
 vi.mock("@/lib/api-client", () => ({
   apiPost: (...args: unknown[]) => mockApiPost(...args),
   apiGet: (...args: unknown[]) => mockApiGet(...args),
   apiDelete: (...args: unknown[]) => mockApiDelete(...args),
+  setSessionToken: vi.fn(),
+  clearSessionToken: vi.fn(),
 }));
 
 /* ------------------------------------------------------------------ */
@@ -38,7 +41,6 @@ function resetMocks() {
   mockApiGet.mockReset();
   mockApiDelete.mockReset();
 
-  // Default: /auth/me returns not authenticated
   mockApiGet.mockResolvedValue({ success: false, error: "not authenticated" });
   mockApiDelete.mockResolvedValue({ success: true, data: {} });
 }
@@ -70,7 +72,7 @@ describe("useSiweAuth", () => {
       })
       .mockResolvedValueOnce({
         success: true,
-        data: { address: mockAddress },
+        data: { address: mockAddress, token: "session-token-123" },
       });
 
     mockSignMessageAsync.mockResolvedValue("0xSIGNATURE");
@@ -81,13 +83,13 @@ describe("useSiweAuth", () => {
       await result.current.signIn();
     });
 
-    expect(mockApiPost).toHaveBeenCalledWith("/auth/challenge", {
+    expect(mockApiPost).toHaveBeenCalledWith("/api/auth/challenge", {
       address: mockAddress,
     });
     expect(mockSignMessageAsync).toHaveBeenCalledWith({
       message: "Sign this message",
     });
-    expect(mockApiPost).toHaveBeenCalledWith("/auth/verify", {
+    expect(mockApiPost).toHaveBeenCalledWith("/api/auth/verify", {
       message: "Sign this message",
       signature: "0xSIGNATURE",
     });
@@ -129,8 +131,7 @@ describe("useSiweAuth", () => {
     expect(result.current.error).toBe("Internal server error");
   });
 
-  it("signOut calls DELETE /auth/session and sets isAuthenticated false", async () => {
-    // First sign in
+  it("signOut calls DELETE /api/auth/session and sets isAuthenticated false", async () => {
     mockApiPost
       .mockResolvedValueOnce({
         success: true,
@@ -138,7 +139,7 @@ describe("useSiweAuth", () => {
       })
       .mockResolvedValueOnce({
         success: true,
-        data: { address: mockAddress },
+        data: { address: mockAddress, token: "tok" },
       });
     mockSignMessageAsync.mockResolvedValue("0xSIG");
 
@@ -153,12 +154,11 @@ describe("useSiweAuth", () => {
       await result.current.signOut();
     });
 
-    expect(mockApiDelete).toHaveBeenCalledWith("/auth/session");
+    expect(mockApiDelete).toHaveBeenCalledWith("/api/auth/session");
     expect(result.current.isAuthenticated).toBe(false);
   });
 
   it("when wallet address changes, auto-signs out", async () => {
-    // Sign in first
     mockApiPost
       .mockResolvedValueOnce({
         success: true,
@@ -166,7 +166,7 @@ describe("useSiweAuth", () => {
       })
       .mockResolvedValueOnce({
         success: true,
-        data: { address: mockAddress },
+        data: { address: mockAddress, token: "tok" },
       });
     mockSignMessageAsync.mockResolvedValue("0xSIG");
 
@@ -179,7 +179,6 @@ describe("useSiweAuth", () => {
 
     mockApiDelete.mockClear();
 
-    // Change the address
     mockAddress = "0x1111111111111111111111111111111111111111";
 
     await act(async () => {
@@ -187,7 +186,7 @@ describe("useSiweAuth", () => {
     });
 
     await waitFor(() => {
-      expect(mockApiDelete).toHaveBeenCalledWith("/auth/session");
+      expect(mockApiDelete).toHaveBeenCalledWith("/api/auth/session");
     });
 
     await waitFor(() => {
@@ -196,7 +195,6 @@ describe("useSiweAuth", () => {
   });
 
   it("when disconnected, auto-signs out", async () => {
-    // Sign in first
     mockApiPost
       .mockResolvedValueOnce({
         success: true,
@@ -204,7 +202,7 @@ describe("useSiweAuth", () => {
       })
       .mockResolvedValueOnce({
         success: true,
-        data: { address: mockAddress },
+        data: { address: mockAddress, token: "tok" },
       });
     mockSignMessageAsync.mockResolvedValue("0xSIG");
 
@@ -217,7 +215,6 @@ describe("useSiweAuth", () => {
 
     mockApiDelete.mockClear();
 
-    // Disconnect
     mockIsConnected = false;
 
     await act(async () => {
@@ -225,10 +222,9 @@ describe("useSiweAuth", () => {
     });
 
     await waitFor(() => {
-      expect(mockApiDelete).toHaveBeenCalledWith("/auth/session");
+      expect(mockApiDelete).toHaveBeenCalledWith("/api/auth/session");
     });
 
-    // isAuthenticated should be false because isConnected is false
     expect(result.current.isAuthenticated).toBe(false);
   });
 

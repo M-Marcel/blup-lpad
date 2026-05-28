@@ -66,7 +66,7 @@ describe("useNftSupply", () => {
 
     await flushMicrotasks();
 
-    expect(mockApiGet).toHaveBeenCalledWith("/nft/supply");
+    expect(mockApiGet).toHaveBeenCalledWith("/orders/supply", expect.anything());
     expect(result.current.supply).toEqual(supplyData);
   });
 

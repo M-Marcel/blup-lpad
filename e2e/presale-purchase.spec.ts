@@ -6,7 +6,7 @@ test.describe("Presale purchase page", () => {
   }) => {
     await page.goto("/presale");
     // NetworkGuard wraps PageGuard; unauthenticated user sees connect prompt
-    await expect(page.getByText("Connect Your Wallet")).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Connect Your Wallet' })).toBeVisible();
     await expect(
       page.getByText(/connect your wallet to access/i),
     ).toBeVisible();

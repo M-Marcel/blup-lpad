@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test.describe("Authentication flow", () => {
+test.describe("Authentication flow @staging", () => {
   test("ConnectButton is visible on page load", async ({ page }) => {
     await page.goto("/");
     // RainbowKit connect button renders in the header

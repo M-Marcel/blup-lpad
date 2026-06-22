@@ -11,7 +11,7 @@ test.describe("Vesting dashboard", () => {
   test("unauthenticated user sees connect button", async ({ page }) => {
     await page.goto("/presale/dashboard");
     await expect(
-      page.getByRole("button", { name: /connect/i }),
+      page.getByRole("button", { name: /connect/i }).first(),
     ).toBeVisible();
   });
 

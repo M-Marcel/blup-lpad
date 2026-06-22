@@ -6,7 +6,7 @@ const VIEWPORTS = [
   { width: 1440, height: 900, label: "1440px" },
 ] as const;
 
-test.describe("Responsive layout", () => {
+test.describe("Responsive layout @staging", () => {
   for (const vp of VIEWPORTS) {
     test(`no horizontal overflow at ${vp.label}`, async ({ page }) => {
       await page.setViewportSize({ width: vp.width, height: vp.height });

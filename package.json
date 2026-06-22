@@ -9,7 +9,9 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:e2e:local": "E2E_SURFACE=local playwright test",
+    "test:e2e:staging": "E2E_SURFACE=staging playwright test --grep @staging"
   },
   "dependencies": {
     "@rainbow-me/rainbowkit": "^2.2.11",

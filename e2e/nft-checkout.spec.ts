@@ -5,8 +5,8 @@ test.describe("NFT checkout flow", () => {
     await page.goto("/nft");
     await expect(page.getByText("Become a BlessUP Founder")).toBeVisible();
     // Both tier cards should render (Elite and Legend)
-    await expect(page.getByText("Elite")).toBeVisible();
-    await expect(page.getByText("Legend")).toBeVisible();
+    await expect(page.getByText("Elite").first()).toBeVisible();
+    await expect(page.getByText("Legend").first()).toBeVisible();
   });
 
   test("/nft page shows supply meter", async ({ page }) => {

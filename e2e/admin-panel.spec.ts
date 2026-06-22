@@ -19,10 +19,10 @@ test.describe("Admin panel", () => {
     await page.goto("/admin");
     // Should show connect prompt from NetworkGuard since no wallet is connected
     await expect(
-      page.getByRole("button", { name: /connect/i }),
+      page.getByRole("button", { name: /connect/i }).first(),
     ).toBeVisible();
     await expect(
-      page.getByText(/wallet/i),
+      page.getByText(/wallet/i).first(),
     ).toBeVisible();
   });
 });

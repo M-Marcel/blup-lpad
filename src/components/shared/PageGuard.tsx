@@ -39,21 +39,18 @@ async function rpcBalanceOf(
 interface PageGuardProps {
   readonly children: ReactNode;
   readonly requireFounderNft?: boolean;
-  readonly requireProofOfAction?: boolean;
   readonly requirePresaleOpen?: boolean;
 }
 
 export function PageGuard({
   children,
   requireFounderNft = false,
-  requireProofOfAction = false,
   requirePresaleOpen = false,
 }: PageGuardProps) {
   return (
     <NetworkGuard>
       <PageGuardInner
         requireFounderNft={requireFounderNft}
-        requireProofOfAction={requireProofOfAction}
         requirePresaleOpen={requirePresaleOpen}
       >
         {children}
@@ -65,7 +62,6 @@ export function PageGuard({
 function PageGuardInner({
   children,
   requireFounderNft,
-  requireProofOfAction,
   requirePresaleOpen: _requirePresaleOpen,
 }: Omit<PageGuardProps, never>) {
   const { address } = useAccount();
@@ -140,21 +136,10 @@ function PageGuardInner({
             You need a Genesis Founder NFT to access this page. Purchase an
             Elite or Legend tier NFT to get started.
           </p>
-          <div className="flex flex-col gap-2">
-            <Link href="/nft" className="btn btn-primary">
-              <ArrowRight className="h-4 w-4" />
-              Get Your Founder NFT
-            </Link>
-            <button
-              type="button"
-              onClick={() => void refetchNft()}
-              disabled={nftFetching}
-              className="text-xs text-[rgb(var(--fg-muted))] hover:text-[rgb(var(--fg-secondary))] disabled:opacity-50 inline-flex items-center justify-center gap-1 py-1"
-            >
-              <RefreshCw className={`h-3 w-3 ${nftFetching ? "animate-spin" : ""}`} />
-              {nftFetching ? "Checking…" : "Just minted? Recheck"}
-            </button>
-          </div>
+          <Link href="/nft" className="btn btn-primary">
+            <ArrowRight className="h-4 w-4" />
+            Get Your Founder NFT
+          </Link>
         </div>
       </div>
     );

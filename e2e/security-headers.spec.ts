@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test.describe("Security headers", () => {
+test.describe("Security headers @staging", () => {
   test("CSP header present on page responses", async ({ page }) => {
     const response = await page.goto("/");
     expect(response).not.toBeNull();

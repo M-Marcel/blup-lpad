@@ -8,7 +8,6 @@ import { Wordmark } from "./Wordmark";
 import { ConnectButton } from "@/components/wallet/ConnectButton";
 import { ChainChip } from "@/components/wallet/ChainChip";
 import { MobileNav } from "./MobileNav";
-import { cn } from "@/lib/cn";
 import type { NavLink } from "@/types";
 
 const NAV_LINKS: ReadonlyArray<NavLink> = [
@@ -20,6 +19,51 @@ const NAV_LINKS: ReadonlyArray<NavLink> = [
 
 const PUBLIC_LINKS = NAV_LINKS.filter((l) => !l.requiresAuth);
 
+function NavTabs({
+  links,
+  pathname,
+}: {
+  readonly links: ReadonlyArray<NavLink>;
+  readonly pathname: string;
+}) {
+  return (
+    <nav
+      aria-label="Main navigation"
+      className="hidden items-center gap-1 rounded-full border p-1 lg:flex"
+      style={{
+        background: "var(--glass-paper)",
+        borderColor: "var(--glass-line)",
+      }}
+    >
+      {links.map((link) => {
+        const active = pathname === link.href;
+        return (
+          <Link
+            key={link.href}
+            href={link.href}
+            className="rounded-full px-5 py-2 transition-all"
+            style={{
+              fontFamily: "var(--font-mono)",
+              fontSize: "11px",
+              letterSpacing: "0.14em",
+              textTransform: "uppercase",
+              color: active ? "#fff" : "var(--glass-ink-2)",
+              background: active
+                ? "linear-gradient(135deg, var(--purple), var(--purple-soft))"
+                : "transparent",
+              boxShadow: active
+                ? "0 4px 16px color-mix(in srgb, var(--purple) 40%, transparent)"
+                : "none",
+            }}
+          >
+            {link.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
 function NavContent({
   links,
   pathname,
@@ -29,23 +73,7 @@ function NavContent({
 }) {
   return (
     <>
-      <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex">
-        {links.map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            className={cn(
-              "rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--nft-accent))]",
-              pathname === link.href
-                ? "bg-[rgb(var(--nft-accent)/0.15)] text-[rgb(var(--fg-primary))]"
-                : "text-[rgb(var(--fg-secondary))] hover:text-[rgb(var(--fg-primary))]",
-            )}
-          >
-            {link.label}
-          </Link>
-        ))}
-      </nav>
-
+      <NavTabs links={links} pathname={pathname} />
       <div className="flex items-center gap-3">
         <div className="hidden md:flex md:items-center md:gap-3">
           <ChainChip />
@@ -59,11 +87,9 @@ function NavContent({
 
 function WalletAwareNav({ pathname }: { readonly pathname: string }) {
   const { isConnected } = useAccount();
-
   const visibleLinks = NAV_LINKS.filter(
     (link) => !link.requiresAuth || isConnected,
   );
-
   return <NavContent links={visibleLinks} pathname={pathname} />;
 }
 
@@ -73,9 +99,13 @@ export function Header() {
   useEffect(() => setMounted(true), []);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[rgb(var(--line-subtle)/0.6)] bg-[rgb(var(--bg-base)/0.7)] backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-        <Link href="/" className="flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--nft-accent))] rounded-md">
+    <header className="sticky top-4 z-40 mx-auto w-full max-w-7xl px-4 sm:px-6">
+      <div className="glass-nav flex items-center justify-between gap-4 px-5 py-3 sm:px-6">
+        <Link
+          href="/"
+          className="flex items-center rounded-md focus-visible:outline-none focus-visible:ring-2"
+          style={{ "--tw-ring-color": "var(--purple-soft)" } as React.CSSProperties}
+        >
           <Wordmark />
         </Link>
 

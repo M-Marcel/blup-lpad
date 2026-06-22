@@ -1,18 +1,50 @@
 export function Wordmark() {
   return (
-    <div className="flex items-center gap-2.5">
-      <div className="relative h-8 w-8 overflow-hidden rounded-md border border-[rgb(var(--line-strong))] bg-[rgb(var(--bg-overlay))]">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgb(var(--nft-accent)/0.8),transparent_60%)]" />
-        <div className="absolute inset-0 flex items-center justify-center font-mono text-xs font-semibold tracking-tight text-[rgb(var(--fg-primary))]">
-          B
-        </div>
+    <div className="flex items-center gap-3.5">
+      <div
+        className="flex h-9 w-9 items-center justify-center rounded-xl text-white"
+        style={{
+          background: "linear-gradient(135deg, var(--purple), var(--purple-soft))",
+          boxShadow:
+            "0 4px 16px color-mix(in srgb, var(--purple) 40%, transparent)",
+          fontFamily: "var(--font-serif)",
+          fontStyle: "italic",
+          fontWeight: 700,
+          fontSize: "20px",
+          lineHeight: 1,
+        }}
+      >
+        B
       </div>
-      <div className="flex flex-col leading-none">
-        <span className="text-sm font-semibold tracking-tight">
-          <span className="blessup-gradient-text">BlessUP</span>
+      <div className="flex items-center gap-3">
+        <span
+          className="text-[22px] leading-none"
+          style={{
+            fontFamily: "var(--font-serif)",
+            fontStyle: "italic",
+            letterSpacing: "-0.01em",
+          }}
+        >
+          BlessUP
+          <b
+            className="ml-1 font-bold not-italic"
+            style={{ color: "var(--purple-soft)" }}
+          >
+            Launchpad
+          </b>
         </span>
-        <span className="text-2xs uppercase tracking-[0.18em] text-[rgb(var(--fg-muted))]">
-          Launchpad
+        <span
+          className="hidden border-l pl-3 sm:inline"
+          style={{
+            fontFamily: "var(--font-mono)",
+            fontSize: "10px",
+            letterSpacing: "0.18em",
+            textTransform: "uppercase",
+            color: "var(--glass-ink-3)",
+            borderColor: "var(--glass-line-strong)",
+          }}
+        >
+          Genesis
         </span>
       </div>
     </div>

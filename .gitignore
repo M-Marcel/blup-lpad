@@ -46,4 +46,4 @@ docs/
 .planning/
 .next/
 test-results/
-playwright-report/
+playwright-report/.env.production

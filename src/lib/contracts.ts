@@ -14,12 +14,12 @@ export type ContractAddresses = {
 
 const ADDRESSES: Record<number, ContractAddresses> = {
   84532: {
-    genesisPresale: "0x4bBAFA96Fc2A29c0fC0904aE1eC3099a5Aa6cF44",
-    presaleVesting: "0xc8a4E16bcEC023cd0941107aA392C9Cb5021e2c3",
-    actxToken: "0x3f9ccf19F1372f0859E5d3CCd9270aA5Da080C30",
-    usdc: "0x8e18720B9A8b9f86018Cd1Fd36C827D7190490C1",
+    genesisPresale: "0xCA80AD5451A16a5CA839c1479bb204BD08b7Ea14",
+    presaleVesting: "0x272e13c481988c6C9063bd03A7E821d8C14C3C95",
+    actxToken: "0xBB0C800d8Ab9B9c9B27A9adf1D00500E17186FCB",
+    usdc: "0x629918522953CA634F4d3D2e70cdf8eAe5118870",
     founderNft: (process.env.NEXT_PUBLIC_FOUNDER_NFT_ADDRESS ??
-      ZERO_ADDRESS) as Address,
+      "0xCcd6e292802eF5A6bC89E2Bf35ef690EB9b36A1a") as Address,
     proofOfAction: (process.env.NEXT_PUBLIC_PROOF_OF_ACTION_ADDRESS ??
       ZERO_ADDRESS) as Address,
   },

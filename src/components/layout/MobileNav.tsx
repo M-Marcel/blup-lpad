@@ -42,12 +42,16 @@ export function MobileNav({ links, currentPath }: MobileNavProps) {
   }, [isOpen]);
 
   return (
-    <div className="md:hidden">
+    <div className="lg:hidden">
       <button
         ref={toggleRef}
         onClick={() => setOpen(!isOpen)}
         type="button"
-        className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-[rgb(var(--line-subtle))] transition-colors hover:bg-[rgb(var(--bg-overlay))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--nft-accent))]"
+        className="glass-pill inline-flex h-10 w-10 items-center justify-center transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2"
+        style={{
+          color: "var(--glass-ink-2)",
+          "--tw-ring-color": "var(--purple-soft)",
+        } as React.CSSProperties}
         aria-label={isOpen ? "Close navigation" : "Open navigation"}
         aria-expanded={isOpen}
       >
@@ -55,9 +59,14 @@ export function MobileNav({ links, currentPath }: MobileNavProps) {
       </button>
 
       {isOpen && (
-        <div className="fixed inset-0 top-16 z-40">
+        <div className="fixed inset-0 top-20 z-40">
           <div
-            className="absolute inset-0 bg-[rgb(var(--bg-base)/0.8)] backdrop-blur-sm"
+            className="absolute inset-0"
+            style={{
+              background: "color-mix(in srgb, var(--glass-bg) 80%, transparent)",
+              backdropFilter: "blur(8px)",
+              WebkitBackdropFilter: "blur(8px)",
+            }}
             onClick={close}
             aria-hidden
           />
@@ -65,27 +74,41 @@ export function MobileNav({ links, currentPath }: MobileNavProps) {
           <nav
             ref={navRef}
             aria-label="Mobile navigation"
-            className="fade-up relative z-50 border-b border-[rgb(var(--line-subtle))] bg-[rgb(var(--bg-base))] p-4"
+            className="fade-up glass-card-strong relative z-50 mx-4 mt-2 p-4"
           >
             <div className="flex flex-col gap-1">
-              {links.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={close}
-                  className={cn(
-                    "rounded-md px-4 py-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--nft-accent))]",
-                    currentPath === link.href
-                      ? "bg-[rgb(var(--nft-accent)/0.15)] text-[rgb(var(--fg-primary))]"
-                      : "text-[rgb(var(--fg-secondary))] hover:text-[rgb(var(--fg-primary))]",
-                  )}
-                >
-                  {link.label}
-                </Link>
-              ))}
+              {links.map((link) => {
+                const active = currentPath === link.href;
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={close}
+                    className={cn(
+                      "rounded-2xl px-4 py-3 transition-colors focus-visible:outline-none focus-visible:ring-2",
+                    )}
+                    style={{
+                      fontFamily: "var(--font-mono)",
+                      fontSize: "12px",
+                      letterSpacing: "0.14em",
+                      textTransform: "uppercase",
+                      color: active ? "#fff" : "var(--glass-ink-2)",
+                      background: active
+                        ? "linear-gradient(135deg, var(--purple), var(--purple-soft))"
+                        : "transparent",
+                      "--tw-ring-color": "var(--purple-soft)",
+                    } as React.CSSProperties}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
             </div>
 
-            <div className="mt-4 flex items-center gap-3 border-t border-[rgb(var(--line-subtle))] pt-4">
+            <div
+              className="mt-4 flex items-center gap-3 border-t pt-4"
+              style={{ borderColor: "var(--glass-line)" }}
+            >
               <ChainChip />
               <ConnectButton showBalance />
             </div>

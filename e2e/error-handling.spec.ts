@@ -12,6 +12,8 @@ test.describe("Error handling — API failures", () => {
       }),
     );
 
+    // A document must be loaded for a relative fetch to resolve.
+    await page.goto("/");
     const res = await page.evaluate(() =>
       fetch("/api/auth/me").then((r) => r.status),
     );

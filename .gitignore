@@ -47,3 +47,5 @@ docs/
 .next/
 test-results/
 playwright-report/
+e2e/.phase4-wallets.json
+e2e/.phase4-evidence.json

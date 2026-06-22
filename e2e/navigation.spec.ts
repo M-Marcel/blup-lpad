@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test.describe("Navigation", () => {
+test.describe("Navigation @staging", () => {
   test("header nav links are visible on desktop", async ({ page }) => {
     await page.goto("/");
     const nav = page.locator('nav[aria-label="Main navigation"]');

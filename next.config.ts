@@ -1,8 +1,17 @@
 import type { NextConfig } from "next";
 
-const backendOrigin = process.env.NEXT_PUBLIC_API_URL
-  ? new URL(process.env.NEXT_PUBLIC_API_URL).origin
-  : "";
+// NEXT_PUBLIC_API_URL is the browser's API base — typically the relative "/api"
+// (same-origin via the Next proxy). new URL() throws on a relative value, so guard it:
+// only an absolute URL contributes an extra CSP connect-src origin.
+const backendOrigin = (() => {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+  if (!apiUrl) return "";
+  try {
+    return new URL(apiUrl).origin;
+  } catch {
+    return "";
+  }
+})();
 
 const cspDirectives = [
   "default-src 'self'",

@@ -236,7 +236,7 @@ function PresaleInfoGrid({ presaleStats }: PresaleInfoGridProps) {
 
 export default function PresalePage() {
   return (
-    <PageGuard requireFounderNft requireProofOfAction>
+    <PageGuard requireFounderNft>
       <PresaleContent />
     </PageGuard>
   );

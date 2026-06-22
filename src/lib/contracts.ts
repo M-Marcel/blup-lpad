@@ -13,15 +13,21 @@ export type ContractAddresses = {
 };
 
 const ADDRESSES: Record<number, ContractAddresses> = {
+  // Base Sepolia — launch-kit deployment owned by 0x3949...6FFE (env-overridable; deployed 2026-06-19, branch e2e-full-test)
   84532: {
-    genesisPresale: "0x4bBAFA96Fc2A29c0fC0904aE1eC3099a5Aa6cF44",
-    presaleVesting: "0xc8a4E16bcEC023cd0941107aA392C9Cb5021e2c3",
-    actxToken: "0x3f9ccf19F1372f0859E5d3CCd9270aA5Da080C30",
-    usdc: "0x8e18720B9A8b9f86018Cd1Fd36C827D7190490C1",
+    genesisPresale: (process.env.NEXT_PUBLIC_GENESIS_PRESALE_ADDRESS ??
+      "0x85BfB3ac8e721a4638D698a346A3712595f4F985") as Address,
+    presaleVesting: (process.env.NEXT_PUBLIC_PRESALE_VESTING_ADDRESS ??
+      "0x7DB1b62c68C17d44C63c0D94b68026F23Ca4E614") as Address,
+    actxToken: (process.env.NEXT_PUBLIC_ACTX_TOKEN_ADDRESS ??
+      "0x901703625566C59EC59C81FD700f1bC59c41Fb6A") as Address,
+    usdc: (process.env.NEXT_PUBLIC_USDC_ADDRESS ??
+      "0xb3fd4A459d261224C202ECc21a2438093b71E56f") as Address,
     founderNft: (process.env.NEXT_PUBLIC_FOUNDER_NFT_ADDRESS ??
-      ZERO_ADDRESS) as Address,
+      process.env.NEXT_PUBLIC_GENESIS_NFT_ADDRESS ??
+      "0x667F0B92a0E31C062E953533Ca0A325Ac9AcB877") as Address,
     proofOfAction: (process.env.NEXT_PUBLIC_PROOF_OF_ACTION_ADDRESS ??
-      ZERO_ADDRESS) as Address,
+      "0x9B34D48dc79D9FA0A08005F89e6FE4d0AFB08B11") as Address,
   },
   8453: {
     genesisPresale: ZERO_ADDRESS,

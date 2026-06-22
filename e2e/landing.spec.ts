@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test.describe("Landing page", () => {
+test.describe("Landing page @staging", () => {
   test("renders hero heading", async ({ page }) => {
     await page.goto("/");
     const heading = page.locator("h1");
@@ -24,9 +24,9 @@ test.describe("Landing page", () => {
 
   test("displays the three-step onboarding flow", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByText("Founder NFT")).toBeVisible();
-    await expect(page.getByText("Genesis Sprint")).toBeVisible();
-    await expect(page.getByText("ACTX Presale")).toBeVisible();
+    await expect(page.getByText("Founder NFT").first()).toBeVisible();
+    await expect(page.getByText("Genesis Sprint").first()).toBeVisible();
+    await expect(page.getByText("ACTX Presale").first()).toBeVisible();
   });
 
   test("has a link to the presale page", async ({ page }) => {

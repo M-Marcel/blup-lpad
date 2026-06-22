@@ -9,7 +9,16 @@ export type Tier = {
   tagline: string;
   perks: string[];
   accent: "blue" | "gold";
+  previewImage: string;
 };
+
+// IPFS sample images for the tier-preview cards (real Genesis Founder artwork).
+// Real per-tokenId artwork is resolved via tokenURI on the contract; these are
+// the canonical samples for marketing surfaces.
+const ELITE_PREVIEW =
+  "https://ipfs.filebase.io/ipfs/bafybeifmrybgjccoxgh63qufwssy62lmkfbsgbjm6xfe3x4hew2u76lgoq/elite-001.png";
+const LEGEND_PREVIEW =
+  "https://ipfs.filebase.io/ipfs/bafybeibwlgjo6qpzqlctkazc2nnuefdkrl3i7huwhizo2xfwb3znlhdb2a/legend-001.png";
 
 export const TIERS: Record<TierId, Tier> = {
   elite: {
@@ -26,6 +35,7 @@ export const TIERS: Record<TierId, Tier> = {
       "Priority support queue",
     ],
     accent: "blue",
+    previewImage: ELITE_PREVIEW,
   },
   legend: {
     id: "legend",
@@ -41,6 +51,7 @@ export const TIERS: Record<TierId, Tier> = {
       "Revenue share beta access",
     ],
     accent: "gold",
+    previewImage: LEGEND_PREVIEW,
   },
 };
 

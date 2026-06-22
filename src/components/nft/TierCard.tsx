@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import { Crown, Shield, Check, Sparkles } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -62,8 +63,21 @@ export function TierCard({
         <span className="text-lg font-semibold text-[rgb(var(--fg-primary))]">{tier.name}</span>
       </div>
 
-      <div className={cn(isGold ? "nft-frame-gold" : "nft-frame", "mx-auto h-40 w-40")}>
+      <div
+        className={cn(
+          isGold ? "nft-frame-gold" : "nft-frame",
+          "mx-auto w-full max-w-[280px]",
+        )}
+      >
         <div className={cn(isGold ? "shimmer-gold" : "shimmer", "h-full w-full")} />
+        <Image
+          src={tier.previewImage}
+          alt={`${tier.name} Genesis Founder NFT`}
+          fill
+          sizes="(max-width: 768px) 100vw, 280px"
+          className="object-cover"
+          priority={isGold}
+        />
       </div>
 
       <p className="text-sm text-[rgb(var(--fg-secondary))]">{tier.tagline}</p>

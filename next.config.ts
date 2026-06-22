@@ -24,7 +24,7 @@ const cspDirectives = [
     .filter(Boolean)
     .join(" "),
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: https:",
+  "img-src 'self' data: https: blob:",
   "font-src 'self'",
   "frame-src 'self' https://js.stripe.com",
   "frame-ancestors 'none'",
@@ -46,6 +46,15 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   output: "standalone",
   reactStrictMode: true,
+
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "ipfs.filebase.io" },
+      { protocol: "https", hostname: "certain-fish-kn02f.lighthouseweb3.xyz" },
+      { protocol: "https", hostname: "gateway.lighthouse.storage" },
+      { protocol: "https", hostname: "ipfs.io" },
+    ],
+  },
 
   async headers() {
     return [

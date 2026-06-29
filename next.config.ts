@@ -10,6 +10,9 @@ const cspDirectives = [
   [
     "connect-src 'self'",
     backendOrigin,
+    "https://sepolia.base.org",
+    "https://mainnet.base.org",
+    "https://*.base.org",
     "https://*.alchemyapi.io",
     "https://*.alchemy.com",
     "https://*.walletconnect.com",
@@ -19,7 +22,11 @@ const cspDirectives = [
     "https://api.web3modal.com",
     "https://api.web3modal.org",
     "https://rpc.walletconnect.com",
+    "https://relay.walletconnect.com",
+    "wss://relay.walletconnect.com",
     "https://api.stripe.com",
+    "https://*.ipfs.filebase.io",
+    "https://ipfs.filebase.io",
   ]
     .filter(Boolean)
     .join(" "),

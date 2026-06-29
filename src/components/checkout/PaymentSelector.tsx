@@ -1,6 +1,6 @@
 "use client";
 
-import { CreditCard, Coins } from "lucide-react";
+import { Check, CreditCard, Coins } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { PAYMENT_METHODS, type PaymentMethodId } from "@/lib/payments";
 import { StatusBadge } from "@/components/shared";
@@ -33,14 +33,48 @@ export function PaymentSelector({ selected, onSelect, className }: PaymentSelect
               key={method.id}
               type="button"
               onClick={() => onSelect(method.id)}
+              aria-pressed={isSelected}
               className={cn(
-                "surface flex flex-col gap-2 p-4 text-left transition-shadow",
-                isSelected && "ring-2 ring-[rgb(var(--nft-accent))]",
+                "surface relative flex flex-col gap-2 p-4 text-left transition-all",
+                isSelected
+                  ? "is-selected"
+                  : "opacity-80 hover:opacity-100",
               )}
+              style={
+                isSelected
+                  ? {
+                      borderColor: "var(--purple-soft)",
+                      boxShadow:
+                        "0 0 0 2px var(--purple-soft), 0 12px 40px color-mix(in srgb, var(--purple) 35%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--purple-soft) 25%, transparent)",
+                      background:
+                        "linear-gradient(135deg, color-mix(in srgb, var(--purple) 10%, transparent), color-mix(in srgb, var(--pink) 8%, transparent)), var(--glass-paper-strong)",
+                    }
+                  : undefined
+              }
             >
-              <div className="flex items-center justify-between">
+              {isSelected && (
+                <span
+                  aria-hidden
+                  className="absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full"
+                  style={{
+                    background:
+                      "linear-gradient(135deg, var(--purple), var(--purple-soft))",
+                    boxShadow:
+                      "0 4px 12px color-mix(in srgb, var(--purple) 50%, transparent)",
+                  }}
+                >
+                  <Check className="h-3.5 w-3.5 text-white" strokeWidth={3} />
+                </span>
+              )}
+
+              <div className="flex items-center justify-between pr-8">
                 <div className="flex items-center gap-2">
-                  <Icon className="h-4 w-4 text-[rgb(var(--nft-accent))]" />
+                  <Icon
+                    className="h-4 w-4"
+                    style={{
+                      color: isSelected ? "var(--purple-soft)" : "var(--glass-ink-2)",
+                    }}
+                  />
                   <span className="text-sm font-medium text-[rgb(var(--fg-primary))]">
                     {method.name}
                   </span>

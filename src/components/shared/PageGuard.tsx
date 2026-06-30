@@ -1,13 +1,13 @@
 "use client";
 
-import { type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import { useAccount, useReadContract } from "wagmi";
 import { NetworkGuard } from "@/components/wallet/NetworkGuard";
 import { getAddresses } from "@/lib/contracts";
 import { FOUNDER_NFT_ABI } from "@/lib/abis/FounderNFT";
 import { PROOF_OF_ACTION_ABI } from "@/lib/abis/ProofOfAction";
-import { Loader2, ArrowRight, ShieldX, Clock } from "lucide-react";
+import { Loader2, ArrowRight, ShieldX, Clock, RefreshCw } from "lucide-react";
 
 interface PageGuardProps {
   readonly children: ReactNode;
@@ -44,7 +44,12 @@ function PageGuardInner({
   const { address } = useAccount();
   const addresses = getAddresses();
 
-  const { data: nftBalance, isLoading: nftLoading } = useReadContract({
+  const {
+    data: nftBalance,
+    isLoading: nftLoading,
+    isFetching: nftFetching,
+    refetch: refetchNft,
+  } = useReadContract({
     address: addresses.founderNft as `0x${string}`,
     abi: FOUNDER_NFT_ABI,
     functionName: "balanceOf",
@@ -56,7 +61,12 @@ function PageGuardInner({
     },
   });
 
-  const { data: isVerified, isLoading: poaLoading } = useReadContract({
+  const {
+    data: isVerified,
+    isLoading: poaLoading,
+    isFetching: poaFetching,
+    refetch: refetchPoa,
+  } = useReadContract({
     address: addresses.proofOfAction as `0x${string}`,
     abi: PROOF_OF_ACTION_ABI,
     functionName: "isVerified",
@@ -68,8 +78,18 @@ function PageGuardInner({
     },
   });
 
+  useEffect(() => {
+    if (requireFounderNft && address) {
+      void refetchNft();
+    }
+    if (requireProofOfAction && address) {
+      void refetchPoa();
+    }
+  }, [address, requireFounderNft, requireProofOfAction, refetchNft, refetchPoa]);
+
   const isLoading =
-    (requireFounderNft && nftLoading) || (requireProofOfAction && poaLoading);
+    (requireFounderNft && (nftLoading || (nftFetching && nftBalance === undefined))) ||
+    (requireProofOfAction && (poaLoading || (poaFetching && isVerified === undefined)));
 
   if (isLoading) {
     return (
@@ -96,10 +116,21 @@ function PageGuardInner({
             You need a Genesis Founder NFT to access this page. Purchase an
             Elite or Legend tier NFT to get started.
           </p>
-          <Link href="/nft" className="btn btn-primary">
-            <ArrowRight className="h-4 w-4" />
-            Get Your Founder NFT
-          </Link>
+          <div className="flex flex-col gap-2">
+            <Link href="/nft" className="btn btn-primary">
+              <ArrowRight className="h-4 w-4" />
+              Get Your Founder NFT
+            </Link>
+            <button
+              type="button"
+              onClick={() => void refetchNft()}
+              disabled={nftFetching}
+              className="text-xs text-[rgb(var(--fg-muted))] hover:text-[rgb(var(--fg-secondary))] disabled:opacity-50 inline-flex items-center justify-center gap-1 py-1"
+            >
+              <RefreshCw className={`h-3 w-3 ${nftFetching ? "animate-spin" : ""}`} />
+              {nftFetching ? "Checking…" : "Just minted? Recheck"}
+            </button>
+          </div>
         </div>
       </div>
     );

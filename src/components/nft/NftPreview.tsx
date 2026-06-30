@@ -28,7 +28,7 @@ export function NftPreview({ tier, tokenId, imageUrl, className }: NftPreviewPro
           <motion.img
             key="image"
             src={imageUrl}
-            alt={`Genesis ${isGold ? "Gold" : "Standard"} NFT`}
+            alt={`Genesis Founder ${isGold ? "Legend" : "Elite"} NFT`}
             className="aspect-square w-full rounded-xl object-cover"
             initial={shouldReduceMotion ? undefined : { opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -47,7 +47,7 @@ export function NftPreview({ tier, tokenId, imageUrl, className }: NftPreviewPro
             exit={{ opacity: 0 }}
           >
             <span className="text-sm text-[rgb(var(--fg-muted))]">
-              {isGold ? "Genesis Gold" : "Genesis Standard"}
+              {isGold ? "Genesis Founder Legend" : "Genesis Founder Elite"}
             </span>
           </motion.div>
         )}

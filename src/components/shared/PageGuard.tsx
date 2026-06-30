@@ -49,7 +49,11 @@ function PageGuardInner({
     abi: FOUNDER_NFT_ABI,
     functionName: "balanceOf",
     args: address ? [address] : undefined,
-    query: { enabled: Boolean(requireFounderNft && address) },
+    query: {
+      enabled: Boolean(requireFounderNft && address),
+      staleTime: 0,
+      refetchOnMount: "always",
+    },
   });
 
   const { data: isVerified, isLoading: poaLoading } = useReadContract({
@@ -57,7 +61,11 @@ function PageGuardInner({
     abi: PROOF_OF_ACTION_ABI,
     functionName: "isVerified",
     args: address ? [address] : undefined,
-    query: { enabled: Boolean(requireProofOfAction && address) },
+    query: {
+      enabled: Boolean(requireProofOfAction && address),
+      staleTime: 0,
+      refetchOnMount: "always",
+    },
   });
 
   const isLoading =

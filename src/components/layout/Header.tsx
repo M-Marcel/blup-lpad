@@ -14,7 +14,7 @@ const NAV_LINKS: ReadonlyArray<NavLink> = [
   { href: "/", label: "Home", requiresAuth: false },
   { href: "/nft", label: "Founder NFT", requiresAuth: false },
   { href: "/presale", label: "Presale", requiresAuth: false },
-  { href: "/sprint", label: "Genesis Sprint", requiresAuth: true },
+  { href: "/nft/my-nft", label: "My NFT", requiresAuth: true },
 ];
 
 const PUBLIC_LINKS = NAV_LINKS.filter((l) => !l.requiresAuth);

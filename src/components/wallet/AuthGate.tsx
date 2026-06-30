@@ -15,11 +15,12 @@ export function AuthGate({ children, prompt }: AuthGateProps) {
   useEffect(() => setMounted(true), []);
 
   const { isConnected, address } = useAccount();
-  const { walletAddress, isSigningIn, error, signIn } = useAuth();
+  const { isAuthenticated, walletAddress, isSigningIn, error, signIn } = useAuth();
 
   if (!mounted) return null;
 
   const isAuthed =
+    isAuthenticated &&
     isConnected &&
     walletAddress &&
     address &&

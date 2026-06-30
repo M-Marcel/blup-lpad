@@ -62,10 +62,8 @@ export function useSiweAuth(): SiweAuthState {
 
   useEffect(() => {
     if (!isConnected && isAuthenticated) {
-      apiDelete("/api/auth/session").finally(() => {
-        setIsAuthenticated(false);
-        setError(null);
-      });
+      setIsAuthenticated(false);
+      setError(null);
     }
   }, [isConnected, isAuthenticated]);
 

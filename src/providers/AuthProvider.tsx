@@ -1,7 +1,6 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { useAccount } from "wagmi";
 import { useSiweAuth, type SiweAuthState } from "@/hooks/useSiweAuth";
 
 const DEFAULT_AUTH_STATE: SiweAuthState = {
@@ -16,15 +15,12 @@ const DEFAULT_AUTH_STATE: SiweAuthState = {
 const AuthContext = createContext<SiweAuthState>(DEFAULT_AUTH_STATE);
 
 function AuthProviderInner({ children }: { readonly children: ReactNode }) {
+  // SIWE is lazy: never auto-prompted on wallet connect or page load.
+  // The signature is only triggered when the user clicks "Sign in" on
+  // AuthGate or another action that requires it. Existing sessions are
+  // recovered by useSiweAuth via /api/auth/me, so a reload while the
+  // cookie is still valid does not re-prompt.
   const auth = useSiweAuth();
-  const { isConnected } = useAccount();
-
-  useEffect(() => {
-    if (isConnected && !auth.isAuthenticated && !auth.isSigningIn && !auth.error) {
-      auth.signIn();
-    }
-  }, [isConnected, auth.isAuthenticated, auth.isSigningIn, auth.error, auth.signIn]);
-
   return <AuthContext.Provider value={auth}>{children}</AuthContext.Provider>;
 }
 

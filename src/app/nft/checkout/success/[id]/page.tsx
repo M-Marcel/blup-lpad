@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
+import { useQueryClient } from "@tanstack/react-query";
 import { PartyPopper, ExternalLink } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { txUrl } from "@/lib/explorer";
@@ -19,12 +20,19 @@ export default function SuccessPage() {
   const { order, error, fetchOrder } = useNftOrder();
   const shouldReduceMotion = useReducedMotion();
   const [loaded, setLoaded] = useState(false);
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     if (params.id && !loaded) {
       fetchOrder(params.id).then(() => setLoaded(true));
     }
   }, [params.id, fetchOrder, loaded]);
+
+  useEffect(() => {
+    if (order?.status === "minted") {
+      queryClient.invalidateQueries({ queryKey: ["readContract"] });
+    }
+  }, [order?.status, queryClient]);
 
   return (
     <AuthGate prompt="Connect your wallet to view your mint result.">
@@ -100,7 +108,7 @@ function SuccessContent({
         <NftPreview
           tier={order.tier}
           tokenId={order.tokenId}
-          imageUrl={null}
+          imageUrl={tierConfig.previewImage}
         />
       </motion.div>
 

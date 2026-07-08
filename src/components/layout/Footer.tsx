@@ -8,14 +8,28 @@ export function Footer() {
   const addresses = getAddresses();
 
   return (
-    <footer className="border-t border-[rgb(var(--line-subtle)/0.6)] py-10">
+    <footer
+      className="relative z-10 mt-24 border-t py-12"
+      style={{ borderColor: "var(--glass-line)" }}
+    >
       <div className="mx-auto max-w-6xl px-6">
-        <div className="grid gap-8 sm:grid-cols-3">
+        <div className="grid gap-10 sm:grid-cols-3">
           <div>
-            <h3 className="mb-2 text-sm font-semibold">
-              <span className="blessup-gradient-text">BlessUP</span> Network
+            <h3
+              className="mb-3"
+              style={{
+                fontFamily: "var(--font-serif)",
+                fontStyle: "italic",
+                fontSize: "22px",
+                letterSpacing: "-0.01em",
+              }}
+            >
+              <span className="gradient-text">BlessUP</span> Network
             </h3>
-            <p className="text-xs text-[rgb(var(--fg-muted))]">
+            <p
+              className="text-xs"
+              style={{ color: "var(--glass-ink-3)", lineHeight: 1.6 }}
+            >
               Inspiring and rewarding billions of business souls through
               gamified referral marketing.
             </p>
@@ -47,7 +61,7 @@ export function Footer() {
                 Home
               </Link>
               <a
-                href="https://blessup.network"
+                href="https://blessup.com"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-xs text-[rgb(var(--fg-muted))] transition-colors hover:text-[rgb(var(--fg-primary))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--nft-accent))] rounded-sm"

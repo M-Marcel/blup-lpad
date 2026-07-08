@@ -1,12 +1,39 @@
 "use client";
 
-import { type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { useAccount, useReadContract } from "wagmi";
+import { useAccount } from "wagmi";
 import { NetworkGuard } from "@/components/wallet/NetworkGuard";
 import { getAddresses } from "@/lib/contracts";
 import { FOUNDER_NFT_ABI } from "@/lib/abis/FounderNFT";
-import { Loader2, ArrowRight, ShieldX } from "lucide-react";
+import { Loader2, ArrowRight, ShieldX, RefreshCw } from "lucide-react";
+
+const RPC_URL = process.env.NEXT_PUBLIC_RPC_URL ?? "https://sepolia.base.org";
+
+async function rpcBalanceOf(
+  contract: `0x${string}`,
+  owner: `0x${string}`,
+): Promise<bigint> {
+  const data =
+    "0x70a08231" +
+    "000000000000000000000000" +
+    owner.toLowerCase().slice(2);
+  const res = await fetch(RPC_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      id: 1,
+      method: "eth_call",
+      params: [{ to: contract, data }, "latest"],
+    }),
+  });
+  const json = (await res.json()) as { result?: string; error?: { message?: string } };
+  if (!json.result) {
+    throw new Error(json.error?.message ?? "rpc error");
+  }
+  return BigInt(json.result);
+}
 
 interface PageGuardProps {
   readonly children: ReactNode;
@@ -39,14 +66,34 @@ function PageGuardInner({
   const { address } = useAccount();
   const addresses = getAddresses();
 
-  const { data: nftBalance, isLoading: nftLoading } = useReadContract({
-    address: addresses.founderNft as `0x${string}`,
-    abi: FOUNDER_NFT_ABI,
-    functionName: "balanceOf",
-    args: address ? [address] : undefined,
-    query: { enabled: Boolean(requireFounderNft && address) },
-  });
+  const [nftBalance, setNftBalance] = useState<bigint | undefined>(undefined);
+  const [nftFetching, setNftFetching] = useState(false);
+  const [nftError, setNftError] = useState<string | null>(null);
 
+  const refetchNft = useCallback(async () => {
+    if (!address) return;
+    setNftFetching(true);
+    setNftError(null);
+    try {
+      const bal = await rpcBalanceOf(
+        addresses.founderNft as `0x${string}`,
+        address,
+      );
+      setNftBalance(bal);
+    } catch (e) {
+      setNftError(e instanceof Error ? e.message : "rpc error");
+    } finally {
+      setNftFetching(false);
+    }
+  }, [address, addresses.founderNft]);
+
+  useEffect(() => {
+    if (requireFounderNft && address) {
+      void refetchNft();
+    }
+  }, [address, requireFounderNft, refetchNft]);
+
+  const nftLoading = nftBalance === undefined && nftFetching;
   const isLoading = requireFounderNft && nftLoading;
 
   if (isLoading) {

@@ -53,8 +53,7 @@ function PresaleContent() {
           ACTX Token Presale
         </h1>
         <p className="max-w-xl text-sm text-[rgb(var(--fg-secondary))]">
-          Exclusive founder pricing for Genesis NFT holders who completed the
-          Mind Renewal Sprint.
+          Exclusive founder pricing for Genesis Founder NFT holders.
         </p>
         {founderStatus.isWhitelisted && (
           <TierBadge tier={founderStatus.tier} className="mt-1" />
@@ -75,8 +74,8 @@ function PresaleContent() {
               Presale Opening Soon
             </h2>
             <p className="text-sm text-[rgb(var(--fg-muted))]">
-              The Genesis Presale has not opened yet. Ensure your Founder NFT
-              and Sprint are ready before launch.
+              The Genesis Presale has not opened yet. Hold a Genesis Founder
+              NFT to participate at launch.
             </p>
             <PresaleCountdown className="mt-2" />
           </div>

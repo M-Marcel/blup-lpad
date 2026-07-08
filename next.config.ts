@@ -19,6 +19,9 @@ const cspDirectives = [
   [
     "connect-src 'self'",
     backendOrigin,
+    "https://sepolia.base.org",
+    "https://mainnet.base.org",
+    "https://*.base.org",
     "https://*.alchemyapi.io",
     "https://*.alchemy.com",
     "https://*.walletconnect.com",
@@ -28,12 +31,16 @@ const cspDirectives = [
     "https://api.web3modal.com",
     "https://api.web3modal.org",
     "https://rpc.walletconnect.com",
+    "https://relay.walletconnect.com",
+    "wss://relay.walletconnect.com",
     "https://api.stripe.com",
+    "https://*.ipfs.filebase.io",
+    "https://ipfs.filebase.io",
   ]
     .filter(Boolean)
     .join(" "),
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: https:",
+  "img-src 'self' data: https: blob:",
   "font-src 'self'",
   "frame-src 'self' https://js.stripe.com",
   "frame-ancestors 'none'",
@@ -55,6 +62,15 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   output: "standalone",
   reactStrictMode: true,
+
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "ipfs.filebase.io" },
+      { protocol: "https", hostname: "certain-fish-kn02f.lighthouseweb3.xyz" },
+      { protocol: "https", hostname: "gateway.lighthouse.storage" },
+      { protocol: "https", hostname: "ipfs.io" },
+    ],
+  },
 
   async headers() {
     return [

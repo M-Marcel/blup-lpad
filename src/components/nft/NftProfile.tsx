@@ -17,12 +17,12 @@ interface NftProfileProps {
 }
 
 function multiplierLabel(bp: number): string {
-  return `${(bp / 100).toFixed(1)}x`;
+  return `${(bp / 10_000).toFixed(1)}x`;
 }
 
 function multiplierVariant(bp: number): "success" | "warning" | "info" {
-  if (bp >= 300) return "success";
-  if (bp >= 200) return "warning";
+  if (bp >= 30_000) return "success";
+  if (bp >= 20_000) return "warning";
   return "info";
 }
 

@@ -1,19 +1,29 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { DM_Sans, DM_Mono, Playfair_Display } from "next/font/google";
 import { AppProvider } from "@/providers/AppProvider";
 import { ErrorBoundary } from "@/components/shared/ErrorBoundary";
 import { ShellLayout } from "@/components/layout/ShellLayout";
 import "./globals.css";
 
-const inter = Inter({
+const dmSans = DM_Sans({
   variable: "--font-sans",
   subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const dmMono = DM_Mono({
   variable: "--font-mono",
   subsets: ["latin"],
+  weight: ["400", "500"],
+  display: "swap",
+});
+
+const playfair = Playfair_Display({
+  variable: "--font-serif",
+  subsets: ["latin"],
+  weight: ["500", "700"],
+  style: ["normal", "italic"],
   display: "swap",
 });
 
@@ -37,22 +47,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${jetbrainsMono.variable} h-full`}
+      className={`${dmSans.variable} ${dmMono.variable} ${playfair.variable} h-full`}
       suppressHydrationWarning
     >
-      <body className="min-h-full bg-background text-foreground antialiased">
+      <body className="min-h-full antialiased">
         <AppProvider>
           <ErrorBoundary>
             <div className="relative flex min-h-screen flex-col">
-              <div
-                className="pointer-events-none fixed inset-0 opacity-[0.04]"
-                style={{
-                  backgroundImage:
-                    "linear-gradient(rgb(255 255 255 / 0.03) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.03) 1px, transparent 1px)",
-                  backgroundSize: "48px 48px",
-                }}
-                aria-hidden
-              />
               <ShellLayout>{children}</ShellLayout>
             </div>
           </ErrorBoundary>

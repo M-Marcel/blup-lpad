@@ -46,6 +46,7 @@ docs/
 .planning/
 .next/
 test-results/
+.env.production
 playwright-report/
 e2e/.phase4-wallets.json
 e2e/.phase4-evidence.json

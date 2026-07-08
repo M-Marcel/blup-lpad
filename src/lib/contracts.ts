@@ -1,5 +1,5 @@
 import type { Address } from "viem";
-import { TARGET_CHAIN_ID } from "./chains";
+import { TARGET_CHAIN_ID, chainLabel } from "./chains";
 
 const ZERO_ADDRESS: Address = "0x0000000000000000000000000000000000000000";
 
@@ -12,48 +12,43 @@ export type ContractAddresses = {
   proofOfAction: Address;
 };
 
-const ADDRESSES: Record<number, ContractAddresses> = {
-  // Base Sepolia — launch-kit deployment owned by 0x3949...6FFE (env-overridable; deployed 2026-06-19, branch e2e-full-test)
-  84532: {
-    genesisPresale: (process.env.NEXT_PUBLIC_GENESIS_PRESALE_ADDRESS ??
-      "0x85BfB3ac8e721a4638D698a346A3712595f4F985") as Address,
-    presaleVesting: (process.env.NEXT_PUBLIC_PRESALE_VESTING_ADDRESS ??
-      "0x7DB1b62c68C17d44C63c0D94b68026F23Ca4E614") as Address,
-    actxToken: (process.env.NEXT_PUBLIC_ACTX_TOKEN_ADDRESS ??
-      "0x901703625566C59EC59C81FD700f1bC59c41Fb6A") as Address,
-    usdc: (process.env.NEXT_PUBLIC_USDC_ADDRESS ??
-      "0xb3fd4A459d261224C202ECc21a2438093b71E56f") as Address,
-    founderNft: (process.env.NEXT_PUBLIC_FOUNDER_NFT_ADDRESS ??
-      process.env.NEXT_PUBLIC_GENESIS_NFT_ADDRESS ??
-      "0x667F0B92a0E31C062E953533Ca0A325Ac9AcB877") as Address,
-    proofOfAction: (process.env.NEXT_PUBLIC_PROOF_OF_ACTION_ADDRESS ??
-      "0x9B34D48dc79D9FA0A08005F89e6FE4d0AFB08B11") as Address,
-  },
-  8453: {
-    genesisPresale: ZERO_ADDRESS,
-    presaleVesting: ZERO_ADDRESS,
-    actxToken: ZERO_ADDRESS,
-    usdc: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-    founderNft: ZERO_ADDRESS,
-    proofOfAction: ZERO_ADDRESS,
-  },
+// Contract addresses are deployment configuration, not source code: they live only
+// in .env / .env.local (see .env.example for the full key list). Next.js statically
+// inlines NEXT_PUBLIC_* vars at build time, so each must be referenced as a literal
+// below — dynamic process.env[key] lookups are NOT inlined into the client bundle.
+const asAddress = (value: string | undefined): Address =>
+  (value ?? ZERO_ADDRESS) as Address;
+
+const ADDRESSES: ContractAddresses = {
+  genesisPresale: asAddress(process.env.NEXT_PUBLIC_GENESIS_PRESALE_ADDRESS),
+  presaleVesting: asAddress(process.env.NEXT_PUBLIC_PRESALE_VESTING_ADDRESS),
+  actxToken: asAddress(process.env.NEXT_PUBLIC_ACTX_TOKEN_ADDRESS),
+  usdc: asAddress(process.env.NEXT_PUBLIC_USDC_ADDRESS),
+  founderNft: asAddress(
+    process.env.NEXT_PUBLIC_FOUNDER_NFT_ADDRESS ??
+      process.env.NEXT_PUBLIC_GENESIS_NFT_ADDRESS
+  ),
+  proofOfAction: asAddress(process.env.NEXT_PUBLIC_PROOF_OF_ACTION_ADDRESS),
 };
 
+// Addresses the presale / claim flows cannot function without on any chain.
+const REQUIRED_ADDRESSES: readonly (keyof ContractAddresses)[] = [
+  "genesisPresale",
+  "presaleVesting",
+  "actxToken",
+  "usdc",
+];
+
 export function getAddresses(): ContractAddresses {
-  const addrs = ADDRESSES[TARGET_CHAIN_ID];
-  if (!addrs) {
+  const missing = REQUIRED_ADDRESSES.filter(
+    (key) => ADDRESSES[key] === ZERO_ADDRESS
+  );
+  if (missing.length > 0) {
     throw new Error(
-      `No contract addresses configured for chain ${TARGET_CHAIN_ID}`
+      `Missing contract addresses for ${chainLabel(TARGET_CHAIN_ID)} ` +
+        `(chain ${TARGET_CHAIN_ID}): ${missing.join(", ")}. ` +
+        `Set the matching NEXT_PUBLIC_*_ADDRESS vars in .env.local.`
     );
   }
-  if (
-    TARGET_CHAIN_ID === 8453 &&
-    addrs.genesisPresale === ZERO_ADDRESS
-  ) {
-    throw new Error(
-      "Mainnet deployment requires real contract addresses. " +
-        "genesisPresale is still zero-address on Base mainnet."
-    );
-  }
-  return addrs;
+  return ADDRESSES;
 }
